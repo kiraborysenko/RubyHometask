@@ -71,7 +71,6 @@ class ExpenseTracker
     begin
       File.delete(temp_file) if File.exist?(temp_file)
     rescue StandardError
-      # ігноруємо помилку видалення тимчасового файла
     end
     false
   end

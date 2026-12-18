@@ -1,11 +1,7 @@
 class Sudoku4x4
-  def initialize
-    @board = [
-      [1, 0, 3, 0],
-      [0, 0, 1, 2],
-      [2, 1, 0, 0],
-      [0, 3, 0, 1]
-    ]
+  def initialize(holes = 8)
+    @board = Array.new(4) { Array.new(4, 0) }
+    generate_random_board(holes)
     @initial_board = @board.map(&:dup)
   end
 
@@ -55,6 +51,36 @@ class Sudoku4x4
   end
 
   private
+  def generate_random_board(holes)
+    fill_board
+
+    positions = (0..3).to_a.product((0..3).to_a).shuffle
+    holes.times do |i|
+      break if i >= positions.size
+      r, c = positions[i]
+      @board[r][c] = 0
+    end
+  end
+
+  def fill_board
+    (0..3).each do |r|
+      (0..3).each do |c|
+        next unless @board[r][c] == 0
+
+        [1, 2, 3, 4].shuffle.each do |num|
+          if valid_move?(r, c, num)
+            @board[r][c] = num
+            return true if fill_board
+            @board[r][c] = 0
+          end
+        end
+
+        return false
+      end
+    end
+    true
+  end
+
 
   def print_board
     puts "    1 2   3 4"
@@ -120,4 +146,4 @@ class Sudoku4x4
   end
 end
 
-Sudoku4x4.new.play
+Sudoku4x4.new(8).play
